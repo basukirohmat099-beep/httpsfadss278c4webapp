@@ -1,0 +1,877 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>FADSS PREMIUM v2.0</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ background:
+ radial-gradient(ellipse at top,#382b12 0%,transparent 45%),
+ linear-gradient(145deg,#080808,#14130f 55%,#080808);
+ color:#f5f1e8;
+ font-family:Arial,sans-serif;
+ padding:20px;
+ margin:0;
+ min-height:100vh;
+}
+
+h1{
+ color:#e8c66a;
+ letter-spacing:6px;
+ font-size:35px;
+ text-shadow:0 0 18px #c99b3b80;
+ margin-bottom:5px;
+}
+
+h3{
+ color:#f0d58c;
+ letter-spacing:1px;
+ font-size:17px;
+}
+
+.sub{
+ color:#aaa18d;
+ font-size:12px;
+ line-height:1.6;
+}
+
+.card{
+ background:linear-gradient(145deg,#1b1a17,#101010);
+ border:1px solid #76602f;
+ border-radius:16px;
+ padding:19px;
+ margin:17px 0;
+ box-shadow:
+ 0 8px 25px #00000080,
+ inset 0 1px 0 #ffffff0b;
+}
+
+input{
+ width:100%;
+ padding:14px;
+ margin:9px 0;
+ background:#090909;
+ border:1px solid #66542d;
+ border-radius:9px;
+ color:white;
+ outline:none;
+}
+
+input:focus{
+ border-color:#e8c66a;
+ box-shadow:0 0 12px #d6aa4550;
+}
+
+button{
+ width:100%;
+ padding:14px;
+ margin-top:10px;
+ border:1px solid #f1d17d;
+ border-radius:9px;
+ background:linear-gradient(135deg,#f5df9e,#bd913c);
+ color:#17120a;
+ font-weight:bold;
+ letter-spacing:1px;
+ box-shadow:0 4px 15px #c69a3b30;
+ cursor:pointer;
+}
+
+button:active{
+ transform:scale(.98);
+}
+
+button.delete{
+ background:linear-gradient(135deg,#762c2c,#421515);
+ border-color:#b85a5a;
+ color:white;
+}
+
+.info{
+ background:#0b0b0b;
+ border:1px solid #514326;
+ padding:14px;
+ border-radius:10px;
+ margin-top:12px;
+ overflow-wrap:anywhere;
+}
+
+.green,.status-online{
+ color:#42e6a0;
+}
+
+.status-offline{
+ color:#ff7777;
+}
+
+.hidden{
+ display:none;
+}
+
+.code{
+ font-size:27px;
+ letter-spacing:5px;
+ color:#f2d17c;
+ font-weight:bold;
+ text-align:center;
+ padding:18px;
+ text-shadow:0 0 16px #e4bd5d80;
+ overflow-wrap:anywhere;
+}
+
+#connection,#total{
+ color:#e8d9b2;
+}
+
+#account{
+ color:#d8c38f;
+ overflow-wrap:anywhere;
+}
+
+#manager{
+ max-width:850px;
+ margin:auto;
+}
+
+#authCard{
+ max-width:500px;
+ margin:25px auto;
+}
+
+.sub:first-of-type{
+ line-height:1.7;
+}
+
+@media(max-width:480px){
+ body{padding:14px}
+ h1{font-size:30px}
+ .card{padding:15px}
+ .code{font-size:23px}
+}
+</style>
+</head>
+
+<body>
+
+<h1>FADSS</h1>
+<p class="sub">PREMIUM DEVICE MANAGER v2.0</p>
+
+<div class="card">
+<h3>System Status</h3>
+<p class="green">● Firebase Manager</p>
+<p id="connection">Memeriksa koneksi...</p>
+<p id="total">Registered: 0</p>
+</div>
+
+<div class="card" id="authCard">
+<h3>Account Login</h3>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button id="registerBtn">CREATE ACCOUNT</button>
+<button id="loginBtn">LOGIN</button>
+<p id="authMessage" class="sub"></p>
+</div>
+
+<div id="manager" class="hidden">
+
+<div id="adminPanel" class="hidden">
+ <div class="card">
+  <h3>ADMIN DASHBOARD</h3>
+  <p class="green">● ADMIN MODE ACTIVE</p>
+  <p class="sub">Premium device management panel.</p>
+ </div>
+</div>
+
+<div id="clientPanel" class="hidden">
+ <div class="card">
+  <h3>CLIENT DASHBOARD</h3>
+  <p class="green">● CLIENT MODE ACTIVE</p>
+  <p class="sub">Periksa identitas Admin sebelum menyetujui pairing.</p>
+ </div>
+</div>
+
+<div class="card" id="adminDevicesCard">
+ <h3>Register Device</h3>
+ <input id="deviceName" placeholder="Nama perangkat">
+ <button id="addBtn">ADD DEVICE</button>
+</div>
+
+<div class="card" id="deviceListCard">
+ <h3>Device List</h3>
+ <div id="deviceList">Memuat data...</div>
+</div>
+
+<div class="card" id="adminPairingCard">
+ <h3>Admin Pairing</h3>
+ <p class="sub">Buat kode untuk mengundang perangkat Client.</p>
+ <button id="createCodeBtn">BUAT KODE PAIRING</button>
+ <div id="newCode" class="code"></div>
+ <p id="codeMessage" class="sub"></p>
+</div>
+
+<div class="card" id="clientPairingCard">
+ <h3>Client Pairing</h3>
+ <p class="sub">
+ Masukkan kode dari Admin. Periksa identitas Admin sebelum menyetujui koneksi.
+ </p>
+ <input id="pairCode" placeholder="Masukkan kode pairing" maxlength="8">
+ <button id="checkCodeBtn">PERIKSA KODE</button>
+
+ <div id="approvalBox" class="hidden">
+  <div class="info" id="adminInfo"></div>
+  <button id="approveBtn">SETUJUI PAIRING</button>
+ </div>
+
+ <p id="clientMessage" class="sub"></p>
+</div>
+
+<div class="card" id="adminPairedCard">
+ <h3>Paired Devices</h3>
+ <div id="pairedList">Memuat data...</div>
+</div>
+
+<div class="card">
+ <h3>Account</h3>
+ <p id="account"></p>
+ <button id="logoutBtn" class="delete">LOGOUT</button>
+</div>
+
+</div>
+
+<script type="module">
+
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+ getAuth,
+ createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,
+ onAuthStateChanged,
+ signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+ getFirestore,
+ collection,
+ addDoc,
+ deleteDoc,
+ doc,
+ onSnapshot,
+ serverTimestamp,
+ query,
+ orderBy,
+ getDoc,
+ setDoc,
+ updateDoc,
+ where
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey:"AIzaSyCFAxQ0z26uLGPjz9Eusru31VNKNDN0T5E",
+ authDomain:"fadss-278c4.firebaseapp.com",
+ projectId:"fadss-278c4",
+ storageBucket:"fadss-278c4.firebasestorage.app",
+ messagingSenderId:"16246456447",
+ appId:"1:16246456447:web:5e4b2f6c4544a0562fff4a",
+ measurementId:"G-GF0H9HPFZ0"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const $=id=>document.getElementById(id);
+
+let unsubDevices=null;
+let unsubPairs=null;
+let unsubClientPair=null;
+
+let selectedCode=null;
+let heartbeatTimer=null;
+
+/* ROLE */
+
+async function getUserRole(user){
+ const roleRef=doc(db,"userRoles",user.uid);
+ const roleSnap=await getDoc(roleRef);
+
+ if(!roleSnap.exists()){
+  throw new Error("Peran akun belum terdaftar.");
+ }
+
+ const role=roleSnap.data().role;
+
+ if(role!=="admin" && role!=="client"){
+  throw new Error("Peran akun tidak valid.");
+ }
+
+ return role;
+}
+
+/* HEARTBEAT */
+
+async function sendHeartbeat(){
+ const user=auth.currentUser;
+ const code=selectedCode;
+
+ if(!user||!code)return;
+
+ try{
+  const ref=doc(db,"pairingCodes",code);
+  const snap=await getDoc(ref);
+
+  if(!snap.exists())return;
+
+  const data=snap.data();
+
+  if(data.status!=="paired" || data.clientUid!==user.uid){
+   if(heartbeatTimer){
+    clearInterval(heartbeatTimer);
+    heartbeatTimer=null;
+   }
+
+   selectedCode=null;
+   return;
+  }
+
+  await updateDoc(ref,{
+   online:true,
+   lastSeen:serverTimestamp()
+  });
+
+ }catch(e){
+  $("clientMessage").textContent="Heartbeat gagal: "+e.message;
+  console.log("Heartbeat:",e.message);
+ }
+}
+
+/* HEARTBEAT START */
+
+function startHeartbeat(code){
+ if(heartbeatTimer){
+  clearInterval(heartbeatTimer);
+  heartbeatTimer=null;
+ }
+
+ selectedCode=code;
+
+ sendHeartbeat();
+ heartbeatTimer=setInterval(sendHeartbeat,30000);
+}
+
+/* STOP LISTENERS */
+
+function stopListeners(){
+ if(unsubDevices){
+  unsubDevices();
+  unsubDevices=null;
+ }
+
+ if(unsubPairs){
+  unsubPairs();
+  unsubPairs=null;
+ }
+
+ if(unsubClientPair){
+  unsubClientPair();
+  unsubClientPair=null;
+ }
+
+ if(heartbeatTimer){
+  clearInterval(heartbeatTimer);
+  heartbeatTimer=null;
+ }
+
+ selectedCode=null;
+}
+
+/* REGISTER */
+
+$("registerBtn").onclick=async()=>{
+ try{
+  await createUserWithEmailAndPassword(
+   auth,
+   $("email").value.trim(),
+   $("password").value
+  );
+
+  $("authMessage").textContent="Akun berhasil dibuat.";
+
+ }catch(e){
+  $("authMessage").textContent=e.message;
+ }
+};
+
+/* LOGIN */
+
+$("loginBtn").onclick=async()=>{
+ try{
+  await signInWithEmailAndPassword(
+   auth,
+   $("email").value.trim(),
+   $("password").value
+  );
+
+ }catch(e){
+  $("authMessage").textContent=e.message;
+ }
+};
+
+/* AUTH STATE */
+
+onAuthStateChanged(auth,async user=>{
+
+ stopListeners();
+
+ if(!user){
+  $("authCard").classList.remove("hidden");
+  $("manager").classList.add("hidden");
+  $("connection").textContent="Not logged in";
+  $("total").textContent="Registered: 0";
+  return;
+ }
+
+ $("authCard").classList.add("hidden");
+ $("manager").classList.remove("hidden");
+ $("account").textContent=user.email;
+ $("connection").textContent="Authenticated";
+
+ try{
+
+  const role=await getUserRole(user);
+
+  const isAdmin=role==="admin";
+  const isClient=role==="client";
+
+  $("adminPanel").classList.toggle("hidden",!isAdmin);
+  $("clientPanel").classList.toggle("hidden",!isClient);
+
+  $("adminDevicesCard").classList.toggle("hidden",!isAdmin);
+  $("deviceListCard").classList.toggle("hidden",!isAdmin);
+  $("adminPairingCard").classList.toggle("hidden",!isAdmin);
+  $("adminPairedCard").classList.toggle("hidden",!isAdmin);
+  $("clientPairingCard").classList.toggle("hidden",!isClient);
+
+  if(isAdmin){
+   startAdmin(user);
+  }
+
+  if(isClient){
+   startClient(user);
+  }
+
+ }catch(e){
+
+  console.error("ROLE ERROR:",e);
+
+  $("manager").classList.add("hidden");
+  $("authCard").classList.remove("hidden");
+  $("authMessage").textContent="ERROR: "+e.message;
+
+  await signOut(auth);
+ }
+
+});
+
+/* ADMIN */
+
+function startAdmin(user){
+
+ const deviceRef=collection(
+  db,"users",user.uid,"devices"
+ );
+
+ const deviceQuery=query(
+  deviceRef,
+  orderBy("createdAt","desc")
+ );
+
+ unsubDevices=onSnapshot(deviceQuery,snapshot=>{
+
+  $("total").textContent="Registered: "+snapshot.size;
+
+  const list=$("deviceList");
+  list.innerHTML="";
+
+  if(snapshot.empty){
+   list.textContent="Belum ada perangkat.";
+   return;
+  }
+
+  snapshot.forEach(item=>{
+
+   const data=item.data();
+   const card=document.createElement("div");
+   card.className="info";
+
+   const name=document.createElement("strong");
+   name.textContent=data.name;
+
+   const del=document.createElement("button");
+   del.className="delete";
+   del.textContent="DELETE DEVICE";
+
+   del.onclick=async()=>{
+    if(confirm("Hapus perangkat ini?")){
+     try{
+      await deleteDoc(
+       doc(db,"users",user.uid,"devices",item.id)
+      );
+     }catch(e){
+      alert(e.message);
+     }
+    }
+   };
+
+   card.append(name,del);
+   list.appendChild(card);
+  });
+
+ },e=>{
+  $("connection").textContent=e.message;
+ });
+
+ /* ADMIN PAIR LIST */
+
+ const pairQuery=query(
+  collection(db,"pairingCodes"),
+  where("adminUid","==",user.uid)
+ );
+
+ unsubPairs=onSnapshot(pairQuery,snapshot=>{
+
+  const list=$("pairedList");
+  list.innerHTML="";
+
+  if(snapshot.empty){
+   list.textContent="Belum ada perangkat yang dipasangkan.";
+   return;
+  }
+
+  snapshot.forEach(item=>{
+
+   const data=item.data();
+   const card=document.createElement("div");
+   card.className="info";
+
+   const title=document.createElement("strong");
+   title.textContent=data.deviceName||"Menunggu Client";
+
+   const detail=document.createElement("p");
+
+   let status="BELUM TERHUBUNG";
+
+   if(data.status==="paired"){
+    if(data.lastSeen && data.lastSeen.toDate){
+     const age=Date.now()-data.lastSeen.toDate().getTime();
+     status=age<=90000?"ONLINE":"OFFLINE";
+    }else{
+     status="OFFLINE";
+    }
+   }else if(data.status==="revoked"){
+    status="DIPUTUSKAN";
+   }
+
+   detail.textContent=
+    "Client: "+(data.clientEmail||"Belum disetujui")+
+    " | Status: "+status;
+
+   if(status==="ONLINE"){
+    detail.className="status-online";
+   }else{
+    detail.className="status-offline";
+   }
+
+   card.append(title,detail);
+
+   if(data.status==="pending"){
+
+    const cancel=document.createElement("button");
+    cancel.className="delete";
+    cancel.textContent="BATALKAN KODE";
+
+    cancel.onclick=async()=>{
+     if(confirm("Batalkan kode pairing ini?")){
+      try{
+       await deleteDoc(
+        doc(db,"pairingCodes",item.id)
+       );
+      }catch(e){
+       alert(e.message);
+      }
+     }
+    };
+
+    card.appendChild(cancel);
+   }
+
+   if(data.status==="paired"){
+
+    const revoke=document.createElement("button");
+    revoke.className="delete";
+    revoke.textContent="PUTUSKAN KONEKSI";
+
+    revoke.onclick=async()=>{
+     if(confirm("Putuskan pairing perangkat ini?")){
+      try{
+       await updateDoc(
+        doc(db,"pairingCodes",item.id),
+        {
+         status:"revoked",
+         revokedAt:serverTimestamp()
+        }
+       );
+      }catch(e){
+       alert(e.message);
+      }
+     }
+    };
+
+    card.appendChild(revoke);
+   }
+
+   list.appendChild(card);
+
+  });
+
+ },e=>{
+  $("pairedList").textContent=e.message;
+ });
+
+}
+
+/* ADD DEVICE */
+
+$("addBtn").onclick=async()=>{
+
+ const user=auth.currentUser;
+ const name=$("deviceName").value.trim();
+
+ if(!user||!name){
+  alert("Masukkan nama perangkat!");
+  return;
+ }
+
+ try{
+
+  await addDoc(
+   collection(db,"users",user.uid,"devices"),
+   {
+    name,
+    createdAt:serverTimestamp()
+   }
+  );
+
+  $("deviceName").value="";
+  alert("Perangkat berhasil didaftarkan!");
+
+ }catch(e){
+  alert(e.message);
+ }
+
+};
+
+/* GENERATE CODE */
+
+function makeCode(){
+
+ const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+ const bytes=new Uint8Array(8);
+
+ crypto.getRandomValues(bytes);
+
+ return Array.from(
+  bytes,b=>chars[b%chars.length]
+ ).join("");
+
+}
+
+$("createCodeBtn").onclick=async()=>{
+
+ const user=auth.currentUser;
+ if(!user)return;
+
+ $("codeMessage").textContent="Membuat kode...";
+
+ try{
+
+  const code=makeCode();
+
+  await setDoc(
+   doc(db,"pairingCodes",code),
+   {
+    adminUid:user.uid,
+    adminEmail:user.email,
+    status:"pending",
+    clientUid:null,
+    clientEmail:null,
+    deviceName:null,
+    createdAt:serverTimestamp(),
+    pairedAt:null,
+    revokedAt:null
+   }
+  );
+
+  $("newCode").textContent=code;
+  $("codeMessage").textContent="Bagikan kode ini kepada Client.";
+
+ }catch(e){
+  $("codeMessage").textContent="Gagal: "+e.message;
+ }
+
+};
+
+/* CLIENT */
+
+function startClient(user){
+
+ const clientQuery=query(
+  collection(db,"pairingCodes"),
+  where("clientUid","==",user.uid)
+ );
+
+ unsubClientPair=onSnapshot(clientQuery,snapshot=>{
+
+  const paired=snapshot.docs.find(
+   item=>item.data().status==="paired"
+  );
+
+  if(!paired){
+
+   if(heartbeatTimer){
+    clearInterval(heartbeatTimer);
+    heartbeatTimer=null;
+   }
+
+   selectedCode=null;
+   return;
+  }
+
+  if(selectedCode!==paired.id){
+   startHeartbeat(paired.id);
+  }
+
+ },error=>{
+  $("clientMessage").textContent=error.message;
+ });
+
+}
+
+/* CHECK PAIRING CODE */
+
+$("checkCodeBtn").onclick=async()=>{
+
+ const code=$("pairCode").value.trim().toUpperCase();
+
+ $("approvalBox").classList.add("hidden");
+ $("clientMessage").textContent="";
+
+ if(!/^[A-HJ-NP-Z2-9]{8}$/.test(code)){
+  $("clientMessage").textContent=
+   "Kode harus terdiri dari 8 karakter.";
+  return;
+ }
+
+ try{
+
+  const snap=await getDoc(
+   doc(db,"pairingCodes",code)
+  );
+
+  if(!snap.exists()){
+   $("clientMessage").textContent="Kode tidak ditemukan.";
+   return;
+  }
+
+  const data=snap.data();
+
+  if(data.status!=="pending"){
+   $("clientMessage").textContent=
+    "Kode sudah digunakan atau tidak aktif.";
+   return;
+  }
+
+  if(data.adminUid===auth.currentUser.uid){
+   $("clientMessage").textContent=
+    "Tidak bisa memasangkan akun dengan dirinya sendiri.";
+   return;
+  }
+
+  selectedCode=code;
+
+  $("adminInfo").textContent=
+   "Admin yang mengundang: "+data.adminEmail+
+   ". Pastikan alamat email ini benar sebelum menyetujui.";
+
+  $("approvalBox").classList.remove("hidden");
+  $("clientMessage").textContent="Periksa identitas Admin.";
+
+ }catch(e){
+  $("clientMessage").textContent=e.message;
+ }
+
+};
+
+/* APPROVE PAIRING */
+
+$("approveBtn").onclick=async()=>{
+
+ const user=auth.currentUser;
+ const code=selectedCode;
+
+ const deviceName=prompt(
+  "Masukkan nama perangkat ini:",
+  "Vivo V60 Lite"
+ );
+
+ if(!user||!code||!deviceName||!deviceName.trim()){
+  return;
+ }
+
+ try{
+
+  const ref=doc(db,"pairingCodes",code);
+  const snap=await getDoc(ref);
+
+  if(!snap.exists()||snap.data().status!=="pending"){
+   throw new Error("Kode sudah tidak aktif.");
+  }
+
+  await updateDoc(ref,{
+   clientUid:user.uid,
+   clientEmail:user.email,
+   deviceName:deviceName.trim().slice(0,50),
+   status:"paired",
+   pairedAt:serverTimestamp()
+  });
+
+  $("approvalBox").classList.add("hidden");
+  $("clientMessage").textContent="Pairing berhasil disetujui.";
+  $("pairCode").value="";
+
+  startHeartbeat(code);
+
+ }catch(e){
+  $("clientMessage").textContent=e.message;
+ }
+
+};
+
+/* LOGOUT */
+
+$("logoutBtn").onclick=async()=>{
+
+ stopListeners();
+
+ await signOut(auth);
+
+};
+
+</script>
+</body>
+</html>
